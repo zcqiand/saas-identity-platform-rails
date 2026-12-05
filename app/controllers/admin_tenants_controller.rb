@@ -23,8 +23,8 @@ class AdminTenantsController < ApplicationController
     render_camel(tenant_dto(find_tenant))
   end
 
-  # status 枚举 active|suspended -> 写库 1|0；读侧 status==1 ? 'active' : 'active' 是
-  # springboot toDto 的忠实镜像（无 0 分支，suspended 不可见 —— 已知 quirk，勿修）
+  # status 枚举 active|suspended <-> 写库 1|0（两态正典：1=active / 0=suspended，
+  # 2026-12-05 人裁批全家族收敛；读侧见 tenant_dto）
   # @impl M00.F01.I04 (book anchor xr-know-012)
   def update_tenant
     tenant = find_tenant
@@ -55,9 +55,9 @@ class AdminTenantsController < ApplicationController
       id: t.id,
       tenant_key: t.tenant_key,
       name: t.name,
-      # 恒 'active' 是 springboot toDto 的忠实镜像（无 0 分支，suspended 不可见 —— 已知
-      # quirk，勿修；写侧 active->1 其余->0 在 update_tenant）
-      status: 'active',
+      # 两态正典：status==1 ? 'active' : 'suspended'（2026-12-05 人裁批 quirk 转正；
+      # 写侧 active->1 其余->0 在 update_tenant）
+      status: t.status == 1 ? 'active' : 'suspended',
       created_at: t.created_at,
       updated_at: t.updated_at
     }

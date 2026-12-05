@@ -2,6 +2,17 @@
 
 格式照 `v<MAJOR>.<MINOR>.<PATCH>-<YYYYMMDD>`（tag 即放行：全量回归绿后打 tag）。
 
+## [Unreleased]
+
+- fix(tenant): 读侧两态转正 1=active/0=suspended——恒 active quirk 退役（2026-12-05 人裁，
+  全家族 tenant status 两态收敛批；plan `2026-12-05-tenant-status-two-state.md` Task 6）。
+  `admin_tenants_controller.rb` tenant_dto 改 `status==1 ? 'active' : 'suspended'`，
+  「springboot toDto 忠实镜像（已知 quirk 勿修）」注记清除改注两态正典；写侧 active->1
+  其余->0 不动。测试面新增 `test/integration/admin_tenants_test.rb` 两例（1 读 active /
+  0 读 suspended + PATCH suspended 落 0 读回 suspended），TDD 红先（2 失败取证 19:51）。
+  兄弟仓同步清单：nextjs / aspnetcore / django / springboot / fastapi / shared（同批各自转正），
+  laravel 同 commit 同形状。
+
 历史版本（tag 底账，明细见 git log）：
 
 - 未发版（2026-11-25）— chore(env): .env.test 头注释陈旧修正——「与 springboot .env.test
