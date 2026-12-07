@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- chore(cors): SAAS_CORS_ALLOWED_ORIGINS 白名单补 saas-angular prod origin（2026-12-07，
+  angular 进切换器七栈注册表前置件，lab-nextjs 30cdb3d / lab-rules 3cf4a3e 同款形状）。
+  saas-angular SPA prod 浏览器可切换直连本后端（切换器 knownBackendsFor prod 域名表）。
+  deploy 脚本三处（bootstrap printf / append_if_missing / origin 级 reconcile loop）补 https://saas-angular.xiangru.uk；.env.example dev 表补
+  http://localhost:5112（angular dev server）。零代码面改动。兄弟仓同步清单：
+  saas-aspnetcore（鉴权根修批同批落）、saas-nextjs（已含 saas-angular reconcile）、
+  saas-laravel（ACAO=* 天然放行）、saas-angular（注册表扩容批本批）。
 - fix(tenant): 读侧两态转正 1=active/0=suspended——恒 active quirk 退役（2026-12-05 人裁，
   全家族 tenant status 两态收敛批；plan `2026-12-05-tenant-status-two-state.md` Task 6）。
   `admin_tenants_controller.rb` tenant_dto 改 `status==1 ? 'active' : 'suspended'`，
