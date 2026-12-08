@@ -78,7 +78,10 @@ class OauthTokenRaceTest < ActionDispatch::IntegrationTest
   end
 
   def authorize_params(redirect_uri:)
-    { clientId: DEV_CLIENT, redirectUri: redirect_uri, responseType: 'code', state: 'xyz' }
+    # scope 契约必填（2026-12-08 人裁③）：缺 scope authorize 400（服务 blank-guard），
+    # 本测试钉竞态机制非 scope 语义，请求带合法 scope 过验证层
+    { clientId: DEV_CLIENT, redirectUri: redirect_uri, responseType: 'code', state: 'xyz',
+      scope: 'lab.read lab.write' }
   end
 
   def first_redirect

@@ -28,6 +28,9 @@ Rails.application.routes.draw do
     patch  '/admin/tenants/:id',  to: 'admin_tenants#update_tenant'
     delete '/admin/tenants/:id',  to: 'admin_tenants#delete_tenant'
 
+    # tag: admin-users（平台管理面，平台级不 tenant-scoped）
+    get    '/admin/users', to: 'admin_users#list_sys_users'
+
     # tag: auth
     post '/auth/login',  to: 'sessions#login'
     post '/auth/logout', to: 'sessions#logout'
@@ -63,7 +66,7 @@ Rails.application.routes.draw do
     # tag: tenant-members
     get    '/tenants/:tenant_id/members',                    to: 'tenant_members#list_tenant_users'
     post   '/tenants/:tenant_id/members',                    to: 'tenant_members#create_tenant_user'
-    post   '/tenants/:tenant_id/members/invitations',        to: 'tenant_members#invite_tenant_user'
+    # invitations 路由已退役（2026-12-08 人裁①，shared op 移除全家族回放）
     get    '/tenants/:tenant_id/members/:user_id',           to: 'tenant_members#get_tenant_user'
     patch  '/tenants/:tenant_id/members/:user_id',           to: 'tenant_members#update_tenant_user'
     patch  '/tenants/:tenant_id/members/:user_id/status',    to: 'tenant_members#change_tenant_user_status'

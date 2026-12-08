@@ -4,6 +4,34 @@
 
 ## [Unreleased]
 
+- refactor(contract 回放 2026-12-08 人裁①③批)：**invitations 退役 + oauth authorize
+  scope 必填**，shared 0aa9bf7（Phase A）回放本仓。
+  ①shared op `POST /tenants/{tenantId}/members/invitations`（M00.F02.I06）移除
+  （nextjs 缺失 405 阻塞 flutter，人裁按退役处理）——`config/routes.rb` 删
+  invitations 路由（退役注记在案）；`tenant_members_controller.rb` 删
+  invite_tenant_user action；`Family::MemberViews` 删 nested_view/member_part/
+  user_part（I42 嵌套 view 仅 invitations 消费）；`Family::Dicts` 删 user_status
+  （唯一消费面随退）。②shared `AuthorizeCodeRequest.scope` optional→required
+  （`@minLength(1)`）——`OAuth::AuthorizeService` responseType 校验后补
+  `scope.blank? → ArgumentError('INVALID_REQUEST: scope required')` → 400，缺/空
+  scope 不再落 code 行。TDD：oauth_flow_test 2 例先红（200→期望 400 取证），修复
+  后绿；合法流 authorize_params 补 `scope: 'lab.read lab.write'`。随批生成面回放：
+  `scripts/gen-shared.sh` 重跑——`lib/generated/api_manifest.json` 删
+  TenantMembers_inviteTenantUser（47 ops）、`public/api-docs/openapi.json` 同步、
+  last-gen-shared marker 刷至 shared 0aa9bf7；OauthTokenRaceTest authorize_params
+  补 scope（缺 scope 曾使 authorize 200→400 连带红，人裁③语义下为预期）。
+  **随批补齐漏同步 op**：manifest 重放拉进 `AdminUsers_listSysUsers`
+  （M01.F05.I01，2026-11-05 人裁 shared 新 op，本仓 gen-shared 曾停旧 commit 从未
+  回放，RouteParityTest 钉出）——`admin_users_controller.rb` 新建（平台级不
+  tenant-scoped；query ILIKE 模糊 username/email、0 基分页、created_at DESC、
+  `Family::Dicts.user_status` 复挂 1=active/2=invited/其余=disabled、DTO 无
+  password 字段），routes.rb 补 `GET /admin/users`；TDD：admin_users_test.rb
+  4 例先红（route 缺失 404 取证 13:50），实现后绿。
+  兄弟仓同步清单
+  （同批回放）：shared（主批）/ nextjs（零改动）/ aspnetcore / springboot /
+  laravel / fastapi / kotlin / contract-test / flutter（codegen + 邀请 UI 移除）；
+  go / django 探明零改动。
+
 - chore(cors): SAAS_CORS_ALLOWED_ORIGINS 白名单补 saas-angular prod origin（2026-12-07，
   angular 进切换器七栈注册表前置件，lab-nextjs 30cdb3d / lab-rules 3cf4a3e 同款形状）。
   saas-angular SPA prod 浏览器可切换直连本后端（切换器 knownBackendsFor prod 域名表）。

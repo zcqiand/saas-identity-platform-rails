@@ -86,20 +86,8 @@ class TenantMembersController < ApplicationController
     render_camel(Family::MemberViews.flat_user_view(member, user))
   end
 
-  # invitations：email 空 -> 400；建真 sys_user（username=email, password 为空串, status=2）；
-  # member status=1(active)；响应嵌套视图
-  # @impl M00.F02.I06 (book anchor xr-know-012)
-  def invite_tenant_user
-    email = params[:email].to_s.strip
-    raise ArgumentError, 'email: is required' if email.empty?
-
-    user = SysUser.create!(username: email, password: '', email: email, status: 2, failed_attempts: 0)
-    member = TenantMember.create!(
-      tenant_id: params[:tenant_id], user_id: user.id,
-      member_name: email, is_owner: false, status: 1
-    )
-    render_camel(Family::MemberViews.nested_view(member, user))
-  end
+  # invitations 端点已退役（2026-12-08 人裁①，shared op 随契约 0aa9bf7 移除全家族回放；
+  # 替代形态=「搜索选人直建」POST members）。invite_tenant_user 动作与路由一并摘除。
 
   private
 

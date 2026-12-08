@@ -19,6 +19,9 @@ module Oauth
     # @impl M04.F03.I01 (book anchor xr-know-012)
     def call
       raise ArgumentError, 'responseType: must be "code"' unless @response_type == 'code'
+      # scope 契约必填（2026-12-08 人裁③，AuthorizeCodeRequest.scope @minLength(1)）：
+      # 授权码必须锚定 scope 落库供 token 交换校验，缺/空 400 拒绝，不落行。
+      raise ArgumentError, 'INVALID_REQUEST: scope required' if @scope.blank?
       raise ArgumentError, "INVALID_CLIENT: unknown clientId #{@client_id}" if client.nil?
       raise ArgumentError, "INVALID_REDIRECT_URI: #{@redirect_uri}" unless redirect_allowed?
 

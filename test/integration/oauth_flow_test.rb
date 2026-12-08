@@ -47,6 +47,25 @@ class OauthFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'INVALID_REDIRECT_URI'
   end
 
+  # 契约 scope 改必填（2026-12-08 人裁③，shared 0aa9bf7：AuthorizeCodeRequest.scope
+  # optional→@minLength(1)）。缺/空 scope 必须在授权码落库前 400 拒绝——此前 nil scope
+  # 直通 200 建 code 行（红测实证），token 交换侧拿到空 scope 授权码无锚可校验。
+  test 'authorize without scope is 400' do
+    post '/api/v1/oauth/authorize',
+         params: authorize_params(redirect_uri: first_redirect).except(:scope),
+         headers: auth_header(@token), as: :json
+    assert_equal 400, response.status
+    assert_includes response.body, 'scope'
+  end
+
+  test 'authorize with blank scope is 400' do
+    post '/api/v1/oauth/authorize',
+         params: authorize_params(redirect_uri: first_redirect).merge(scope: ''),
+         headers: auth_header(@token), as: :json
+    assert_equal 400, response.status
+    assert_includes response.body, 'scope'
+  end
+
   test 'refresh rotation revokes the old token' do
     login_body = login
     post '/api/v1/oauth/token',
@@ -98,7 +117,9 @@ class OauthFlowTest < ActionDispatch::IntegrationTest
   private
 
   def authorize_params(redirect_uri:)
-    { clientId: DEV_CLIENT, redirectUri: redirect_uri, responseType: 'code', state: 'xyz' }
+    # scope 契约必填（2026-12-08 人裁③）；值取 seed oauth_client.scopes 空间分隔子集
+    { clientId: DEV_CLIENT, redirectUri: redirect_uri, responseType: 'code',
+      scope: 'lab.read lab.write', state: 'xyz' }
   end
 
   def first_redirect

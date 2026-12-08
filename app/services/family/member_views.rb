@@ -42,40 +42,7 @@ module Family
       }
     end
 
-    # 嵌套视图（invitations）：{ member, user, roles }
-    def nested_view(member, user)
-      {
-        member: member_part(member),
-        user: user_part(user),
-        roles: []
-      }
-    end
-
-    def member_part(member)
-      {
-        id: member.id,
-        tenant_id: member.tenant_id,
-        user_id: member.user_id,
-        member_name: member.member_name,
-        is_owner: member.is_owner,
-        status: Dicts.member_status(member.status),
-        created_at: member.created_at,
-        updated_at: member.updated_at
-      }
-    end
-
-    def user_part(user)
-      {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        mobile: user.mobile,
-        status: Dicts.user_status(user.status),
-        failed_attempts: user.failed_attempts,
-        locked_until: user.locked_until,
-        created_at: user.created_at,
-        updated_at: user.updated_at
-      }
-    end
+    # 嵌套视图（invitations 专用）已随端点退役删除（2026-12-08 人裁①）：
+    # nested_view / member_part / user_part 仅 invitations 消费，无其余调用方。
   end
 end
