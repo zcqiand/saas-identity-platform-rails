@@ -1,6 +1,6 @@
 # SaaS マルチテナント・マルチアプリ ID プラットフォーム Rails バックエンド
 
-[简体中文](README.md) | [繁體中文](README.zh-TW.md) | [English](README.en.md) | 日本語
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | 日本語
 
 SaaS マルチテナント・マルチアプリ ID プラットフォームの Rails バックエンド（`saas-identity-platform-rails`）——システム位置づけの一文（未定）。
 
